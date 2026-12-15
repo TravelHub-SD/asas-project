@@ -6,13 +6,12 @@ import JsonLd from "@/components/JsonLd";
 import LinkGrid from "@/components/LinkGrid";
 import StickyContactBar from "@/components/StickyContactBar";
 import { SectionTitle } from "@/components/Prose";
-import { CITIES, MODES, SUBJECTS } from "@/data/catalog";
+import { CITIES, MODES, SUBJECTS, citySubjects } from "@/data/catalog";
 import { BRAND, PHONE_DISPLAY } from "@/lib/config";
 import { waMessage } from "@/lib/content";
 import {
   breadcrumbSchema,
   faqSchema,
-  organizationSchema,
   pageMetadata,
   type Crumb,
 } from "@/lib/seo";
@@ -52,7 +51,9 @@ export default function ContactPage() {
   return (
     <>
       <JsonLd
-        data={[organizationSchema(), faqSchema(FAQS, "/contact"), breadcrumbSchema(crumbs)]}
+        // organizationSchema يُحقن في layout لكل صفحة، فتكراره هنا كان
+        // يرسل الكيان نفسه مرتين في الصفحة الواحدة.
+        data={[faqSchema(FAQS, "/contact"), breadcrumbSchema(crumbs)]}
       />
 
       <div className="mx-auto max-w-content px-4 pt-6">
@@ -113,12 +114,16 @@ export default function ContactPage() {
 
         <LinkGrid
           title="ابدأ من صفحة مدينتك"
+          // المواد الأولوية تُقصر على ما تعرضه كل مدينة: المرور على SUBJECTS
+          // كان يبني روابط قدرات وتحصيلي لمدن لا تعرضهما، فتعطي 404.
           links={CITIES.flatMap((c) => [
             { href: `/${c.slug}`, label: `معلمون ومعلمات في ${c.nameAr}` },
-            ...SUBJECTS.filter((s) => s.priority).map((s) => ({
-              href: `/${c.slug}/${s.slug}`,
-              label: `${s.h1Prefix} ${c.nameAr}`,
-            })),
+            ...citySubjects(c)
+              .filter((s) => s.priority)
+              .map((s) => ({
+                href: `/${c.slug}/${s.slug}`,
+                label: `${s.h1Prefix} ${c.nameAr}`,
+              })),
           ])}
         />
       </div>

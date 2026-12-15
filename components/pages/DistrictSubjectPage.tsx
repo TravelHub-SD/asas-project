@@ -18,7 +18,7 @@ import { waMessage } from "@/lib/content";
 import {
   breadcrumbSchema,
   faqSchema,
-  localBusinessSchema,
+  areaServiceSchema,
   pageMetadata,
   serviceSchema,
   type Crumb,
@@ -99,7 +99,7 @@ export default function DistrictSubjectPage({
       <JsonLd
         data={[
           serviceSchema(subject, placeName, path),
-          localBusinessSchema(city, district),
+          areaServiceSchema(city, district),
           faqSchema(faqs, path),
           breadcrumbSchema(crumbs),
         ]}

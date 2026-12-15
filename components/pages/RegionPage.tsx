@@ -16,7 +16,7 @@ import { districtLinks, waMessage } from "@/lib/content";
 import {
   breadcrumbSchema,
   faqSchema,
-  localBusinessSchema,
+  areaServiceSchema,
   pageMetadata,
   type Crumb,
 } from "@/lib/seo";
@@ -68,7 +68,7 @@ export default function RegionPage({
       a: `نرشّح دائمًا معلمة قريبة من حيّكم لأن قرب المسافة هو ما يجعل الجدول ثابتًا. إن لم تتوفّر معلمة قريبة في الوقت الذي تريده، نعرض عليك البدء أونلاين بدل الانتظار حتى تتوفّر.`,
     },
     {
-      q: `ما المواد الأكثر طلبًا في ${region.nameAr}؟`,
+      q: `ما المواد التي نركّز عليها في ${region.nameAr}؟`,
       a: `${region.intro.split("،")[0]}. إضافة إلى ذلك نغطّي المواد الأساسية كلها لجميع المراحل، وبرامج القدرات والتحصيلي و STEP.`,
     },
     {
@@ -80,7 +80,7 @@ export default function RegionPage({
   return (
     <>
       <JsonLd
-        data={[localBusinessSchema(city), faqSchema(faqs, path), breadcrumbSchema(crumbs)]}
+        data={[areaServiceSchema(city), faqSchema(faqs, path), breadcrumbSchema(crumbs)]}
       />
 
       <div className="mx-auto max-w-content px-4 pt-6">
@@ -97,17 +97,17 @@ export default function RegionPage({
 
       <div className="mx-auto max-w-content space-y-16 px-4 pb-16">
         <LinkGrid
-          title={hasFeatured ? `أحياء ${region.nameAr} الأكثر طلبًا` : `الأحياء التي نغطّيها في ${region.nameAr}`}
+          title={hasFeatured ? `أحياء ${region.nameAr} التي نغطّيها بتوسّع` : `الأحياء التي نغطّيها في ${region.nameAr}`}
           description={
             hasFeatured
-              ? "الأحياء التي نغطّيها بأكبر عدد من المعلمين والمعلمات المتميّزين."
+              ? "أحياء لدينا فيها تغطية أوسع، ولكل حي صفحة مستقلة."
               : `لكل حي صفحة توضّح طبيعة الطلب فيه وأقرب المعلمات إليه.`
           }
           links={districtLinks(city.slug, featured)}
         />
 
         <section>
-          <SectionTitle>البرامج الأكثر طلبًا في {region.nameAr}</SectionTitle>
+          <SectionTitle>البرامج التي نغطّيها في {region.nameAr}</SectionTitle>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {prioritySubjects().map((s) => (
               <a

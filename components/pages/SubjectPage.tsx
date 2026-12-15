@@ -18,7 +18,7 @@ import {
 import {
   breadcrumbSchema,
   faqSchema,
-  localBusinessSchema,
+  areaServiceSchema,
   serviceSchema,
   subjectHeading,
   type Crumb,
@@ -58,7 +58,7 @@ export default function SubjectPage({
       <JsonLd
         data={[
           serviceSchema(subject, placeName, path),
-          localBusinessSchema(city),
+          areaServiceSchema(city),
           faqSchema(faqs, path),
           breadcrumbSchema(crumbs),
         ]}

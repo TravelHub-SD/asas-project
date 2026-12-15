@@ -1,5 +1,5 @@
 {
-  "name": "asas-project",
+  "name": "modarrisah-khususiyah",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "og": "node scripts/generate-og.mjs",
-    "wordmark": "python3 scripts/generate-wordmark.py"
+    "wordmark": "python3 scripts/generate-wordmark.py",
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "next": "^14.2.35",

@@ -17,7 +17,7 @@ import { districtLinks, waMessage } from "@/lib/content";
 import {
   breadcrumbSchema,
   faqSchema,
-  localBusinessSchema,
+  areaServiceSchema,
   pageMetadata,
   type Crumb,
 } from "@/lib/seo";
@@ -75,7 +75,7 @@ export default function DistrictPage({
     <>
       <JsonLd
         data={[
-          localBusinessSchema(city, district),
+          areaServiceSchema(city, district),
           faqSchema(faqs, path),
           breadcrumbSchema(crumbs),
         ]}
@@ -114,7 +114,7 @@ export default function DistrictPage({
 
         {district.featured && (
           <section>
-            <SectionTitle>البرامج الأكثر طلبًا في {district.nameAr}</SectionTitle>
+            <SectionTitle>البرامج المتاحة في {district.nameAr}</SectionTitle>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {prioritySubjects().map((s) => (
                 <a

@@ -8,6 +8,7 @@ import StickyContactBar from "@/components/StickyContactBar";
 import { CheckList, Paragraphs, SectionTitle } from "@/components/Prose";
 import {
   CITIES,
+  cityHasSubject,
   CURRICULA,
   MODES,
   PRIORITY_SUBJECTS,
@@ -242,7 +243,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            {CITIES.map((city) => (
+            {CITIES.filter((city) => cityHasSubject(city, "international")).map((city) => (
               <Link
                 key={city.slug}
                 href={`/${city.slug}/international`}
@@ -257,7 +258,7 @@ export default function HomePage() {
         {/* 8) صفحات شائعة */}
         <LinkGrid
           title="صفحات شائعة"
-          description="أكثر الصفحات التي يصل إليها أولياء الأمور من البحث."
+          description="الصفحات التي يبدأ منها أولياء الأمور عادةً."
           links={popularPages()}
         />
 
@@ -283,7 +284,9 @@ export default function HomePage() {
               className="mt-3 max-w-3xl leading-8 text-slate-600"
             />
             <div className="mt-5 flex flex-wrap gap-3">
-              {CITIES.map((city) => (
+              {/* المدن التي تعرض هذا التخصّص فقط: بدون القيد كانت الروابط
+                  تشير إلى صفحات غير مولَّدة في المدن السبع الموسَّعة. */}
+              {CITIES.filter((city) => cityHasSubject(city, s.slug)).map((city) => (
                 <Link
                   key={city.slug}
                   href={`/${city.slug}/special-needs`}

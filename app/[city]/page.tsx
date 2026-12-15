@@ -26,7 +26,7 @@ import { waMessage } from "@/lib/content";
 import {
   breadcrumbSchema,
   faqSchema,
-  localBusinessSchema,
+  areaServiceSchema,
   pageMetadata,
   type Crumb,
 } from "@/lib/seo";
@@ -44,9 +44,18 @@ export const dynamicParams = false;
 export function generateMetadata({ params }: Params): Metadata {
   const city = getCity(params.city);
   if (!city) return {};
+  // الوصف يُبنى من مواد المدينة نفسها: النص الثابت كان يَعِد بـ«جميع
+  // المواد والمراحل» وببرامج بعينها في مدن تعرض ثلاث مواد فقط.
+  const subjects = citySubjects(city);
+  const description =
+    city.subjectSlugs === undefined
+      ? `معلمون ومعلمات متميّزون في ${city.nameAr} لجميع المواد والمراحل — تأسيس ومتابعة للمناهج السعودية والبريطانية والأمريكية، وبرامج القدرات والتحصيلي والتخاطب وصعوبات التعلم. حصص حضورية أو أونلاين.`
+      : `معلمون ومعلمات متميّزون في ${city.nameAr}: ${subjects
+          .map((s) => s.nameAr)
+          .join(" · ")}. حصص حضورية حيث يتوفّر معلم في نطاقكم، وأونلاين في كل الأحوال.`;
   return pageMetadata({
     title: `معلمة خصوصية في ${city.nameAr}`,
-    description: `معلمون ومعلمات متميّزون في ${city.nameAr} لجميع المواد والمراحل — تأسيس ومتابعة للمناهج السعودية والبريطانية والأمريكية، وبرامج القدرات والتحصيلي والتخاطب وصعوبات التعلم. حصص حضورية أو أونلاين.`,
+    description,
     path: `/${city.slug}`,
   });
 }
@@ -96,7 +105,7 @@ export default function CityPage({ params }: Params) {
     isCoreCity(city.slug)
       ? {
           q: `متى تبدأ الحصص بعد التواصل؟`,
-          a: `في الغالب خلال أيام قليلة، وأحيانًا في نفس الأسبوع إن كان الوقت المطلوب متاحًا لدى إحدى المعلمات. الأوقات المسائية هي الأكثر طلبًا، لذلك يفضّل الحجز مبكرًا في بداية الفصل الدراسي.`,
+          a: `في الغالب خلال أيام قليلة، وأحيانًا في نفس الأسبوع إن كان الوقت المطلوب متاحًا لدى إحدى المعلمات. الأوقات المسائية محدودة عادةً، لذلك يفضّل الحجز مبكرًا في بداية الفصل الدراسي.`,
         }
       : {
           q: `ما أكثر ما يُطلب من دروس التحصيلي في ${city.nameAr}؟`,
@@ -110,7 +119,7 @@ export default function CityPage({ params }: Params) {
     <>
       <JsonLd
         data={[
-          localBusinessSchema(city),
+          areaServiceSchema(city),
           faqSchema(faqs, `/${city.slug}`),
           breadcrumbSchema(crumbs),
         ]}
@@ -227,12 +236,15 @@ export default function CityPage({ params }: Params) {
         {/* المدن الأخرى */}
         <LinkGrid
           title="مدن أخرى"
+          // نفس القيد: كل مدينة تُعرض بموادها هي لا بقائمة المواد كلها.
           links={otherCities.flatMap((c) => [
             { href: `/${c.slug}`, label: `معلمون ومعلمات في ${c.nameAr}` },
-            ...SUBJECTS.filter((s) => s.priority).map((s) => ({
-              href: `/${c.slug}/${s.slug}`,
-              label: `${s.h1Prefix} ${c.nameAr}`,
-            })),
+            ...citySubjects(c)
+              .filter((s) => s.priority)
+              .map((s) => ({
+                href: `/${c.slug}/${s.slug}`,
+                label: `${s.h1Prefix} ${c.nameAr}`,
+              })),
           ])}
           columns={3}
         />

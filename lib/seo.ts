@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BRAND, SITE_URL, OG_IMAGE } from "./config";
+import { CITIES } from "@/data/catalog";
 import type { City, District, Faq, Subject } from "@/data/catalog";
 
 export function absoluteUrl(path: string): string {
@@ -69,14 +70,18 @@ export function subjectPageDescription(
 type Json = Record<string, unknown>;
 
 /**
- * الكيان خدمة معلمات خصوصيات لا منشأة تعليمية مرخّصة،
- * ولذلك النوع LocalBusiness لا EducationalOrganization —
- * الأخير يصرّح لقوقل بأننا مؤسسة تعليمية وهو ما لا ينطبق علينا.
+ * الكيان الأساسي: خدمة معلمات خصوصيات تعمل في مناطق، لا منشأة لها مقرّ.
+ *
+ * النوع Organization لا LocalBusiness ولا EducationalOrganization:
+ * - EducationalOrganization يصرّح بأننا مؤسسة تعليمية مرخّصة، وهو غير صحيح.
+ * - LocalBusiness يقتضي مقرًّا يزوره العميل، ولا مقرّ لنا؛ وبلا عنوان حقيقي
+ *   يبقى الحقل إما ناقصًا أو مُختلَقًا، وكلاهما أسوأ من عدم ادّعائه أصلًا.
+ * ولذلك: لا address، والتغطية يعبّر عنها areaServed وحده.
  */
 export function organizationSchema(): Json {
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: BRAND.nameAr,
     alternateName: BRAND.nameEn,
@@ -84,14 +89,9 @@ export function organizationSchema(): Json {
     url: SITE_URL,
     image: absoluteUrl(OG_IMAGE),
     telephone: `+${BRAND.whatsapp}`,
-    areaServed: [
-      { "@type": "City", name: "جدة" },
-      { "@type": "City", name: "الرياض" },
-    ],
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "SA",
-    },
+    // تُشتقّ من البيانات لا تُكتب يدويًا: القائمة الثابتة بقيت على
+    // مدينتين بعد التوسّع إلى تسع.
+    areaServed: CITIES.map((c) => ({ "@type": "City", name: c.nameAr })),
     contactPoint: {
       "@type": "ContactPoint",
       telephone: `+${BRAND.whatsapp}`,
@@ -101,31 +101,32 @@ export function organizationSchema(): Json {
   };
 }
 
-/** LocalBusiness موجّه لمدينة محدّدة — يقوّي الظهور في البحث المحلي. */
-export function localBusinessSchema(city: City, district?: District): Json {
+/**
+ * تغطية الخدمة في مكان بعينه.
+ *
+ * كان هذا LocalBusiness لكل مدينة مع addressLocality باسم المدينة — أي
+ * عنوان فرع لا وجود له. الخدمة تُقدَّم في منزل الطالب أو أونلاين، فلا فرع
+ * في أي مدينة. البديل Service مرتبط بالمنظمة الأساسية عبر @id، مع
+ * areaServed للمكان: يصف التغطية الحقيقية دون ادّعاء موقع.
+ */
+export function areaServiceSchema(city: City, district?: District): Json {
   const placeName = district ? `${district.nameArFull} — ${city.nameAr}` : city.nameAr;
   const path = district ? `/${city.slug}/${district.slug}` : `/${city.slug}`;
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}${path}#business`,
+    "@type": "Service",
+    "@id": `${SITE_URL}${path}#service`,
     name: `${BRAND.nameAr} — ${placeName}`,
+    serviceType: "دروس خصوصية",
     description: BRAND.tagline,
     url: absoluteUrl(path),
     image: absoluteUrl(OG_IMAGE),
-    telephone: `+${BRAND.whatsapp}`,
-    priceRange: "$$",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: city.nameAr,
-      addressRegion: city.region,
-      addressCountry: "SA",
-    },
     areaServed: {
-      "@type": "Place",
+      "@type": district ? "Place" : "City",
       name: placeName,
+      ...(district ? {} : { addressRegion: city.region, addressCountry: "SA" }),
     },
-    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    provider: { "@id": `${SITE_URL}/#organization` },
   };
 }
 
